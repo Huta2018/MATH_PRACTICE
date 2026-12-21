@@ -21,11 +21,29 @@ if (basename($scriptName) === 'student' || basename($scriptName) === 'admin') {
 $scriptName = rtrim($scriptName, '/');
 define('BASE_URL', $scriptName === '/' ? '' : $scriptName);
 
-$DB_HOST = 'localhost';
+/*$DB_HOST = 'localhost';
 $DB_NAME = 'quiz_app';
 $DB_USER = 'root';
-$DB_PASS = '';
+$DB_PASS = '';*/
+$host = getenv('DB_HOST') ?: '127.0.0.1';
+$port = getenv('DB_PORT') ?: '3306';
+$dbname = getenv('DB_NAME') ?: 'quiz_app';
+$username = getenv('DB_USER') ?: 'root';
+$password = getenv('DB_PASS') ?: '';
 
+$options = [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+];
+
+if (getenv('DB_HOST')) {
+    $options[PDO::MYSQL_ATTR_SSL_CA] = '/etc/ssl/certs/ca-certificates.crt';
+}
+
+try {
+    $pdo = new PDO("mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4", $username, $password, $options);
+} catch (PDOException $e) {
+    die("Database connection failed: " . $e->getMessage());
+}
 function h($value) {
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
